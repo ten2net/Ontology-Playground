@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronRight, GripVertical, Key } from 'lucide-react';
 import { useDesignerStore, ENTITY_COLORS, ENTITY_ICONS, fabricIQNameError } from '../../store/designerStore';
 import { canEditLiteral } from '../../lib/rdf/document';
+import { useT } from '../../i18n';
 import type { Property } from '../../data/ontology';
 
 const PROPERTY_TYPES: Property['type'][] = [

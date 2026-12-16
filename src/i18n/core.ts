@@ -80,9 +80,9 @@ function interpolate(template: string, options: TranslateOptions): string {
     if (key === 'vars' || key === 'args' || key === 'count') continue;
     if (typeof value === 'string' || typeof value === 'number') named[key] = value;
   }
-  // `count` doubles as the `{count}` placeholder so callers don't have to
-  // supply it twice for the common "N items" pattern.
-  if (options.count !== undefined) named.count = options.count;
+  // `count` doubles as the `{count}` placeholder, but an explicit `vars.count`
+  // (e.g. a locale-formatted string) takes precedence for display.
+  if (options.count !== undefined && named.count === undefined) named.count = options.count;
   for (const [key, value] of Object.entries(named)) {
     result = result.replaceAll(`{${key}}`, String(value));
   }

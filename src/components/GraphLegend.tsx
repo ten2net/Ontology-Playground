@@ -90,7 +90,7 @@ export function GraphLegend({
           ))}
           {hiddenCount > 0 && (
             <div className="legend-item legend-more">
-              {t('legend.more', { count: hiddenCount.toLocaleString() })}
+              {t('legend.more', { count: hiddenCount, vars: { count: hiddenCount.toLocaleString() } })}
             </div>
           )}
         </div>

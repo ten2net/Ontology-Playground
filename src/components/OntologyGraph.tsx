@@ -1431,7 +1431,7 @@ export function OntologyGraph() {
           aria-label={t('graph.expandNeighbors', { name: selectedOverviewEntity.name, count: selectedOverviewEntity.hiddenNeighborCount, noun: selectedOverviewEntity.hiddenNeighborCount === 1 ? t('graph.neighbor') : t('graph.neighbors') })}
           onClick={handleExpandSelectedEntity}
         >
-          {t('graph.showNeighbors', { count: selectedOverviewEntity.hiddenNeighborCount.toLocaleString(), noun: selectedOverviewEntity.hiddenNeighborCount === 1 ? t('graph.neighbor') : t('graph.neighbors') })}
+          {t('graph.showNeighbors', { count: selectedOverviewEntity.hiddenNeighborCount, vars: { count: selectedOverviewEntity.hiddenNeighborCount.toLocaleString() }, noun: selectedOverviewEntity.hiddenNeighborCount === 1 ? t('graph.neighbor') : t('graph.neighbors') })}
         </button>
       )}
 

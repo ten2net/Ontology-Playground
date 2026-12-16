@@ -136,7 +136,7 @@ export function LargeGraphControls({
                   aria-label={t('largeGraph.showNeighborsLabel', { count: selectedEntity.hiddenNeighborCount, noun: selectedEntity.hiddenNeighborCount === 1 ? t('largeGraph.neighbor') : t('largeGraph.neighbors'), name: selectedEntity.name })}
                   onClick={onExpandSelectedEntity}
                 >
-                  {t('largeGraph.showNeighbors', { count: selectedEntity.hiddenNeighborCount.toLocaleString(), noun: selectedEntity.hiddenNeighborCount === 1 ? t('largeGraph.neighbor') : t('largeGraph.neighbors') })}
+                  {t('largeGraph.showNeighbors', { count: selectedEntity.hiddenNeighborCount, vars: { count: selectedEntity.hiddenNeighborCount.toLocaleString() }, noun: selectedEntity.hiddenNeighborCount === 1 ? t('largeGraph.neighbor') : t('largeGraph.neighbors') })}
                 </button>
               ) : (
                 <button type="button" disabled>
@@ -151,11 +151,11 @@ export function LargeGraphControls({
               && selectedEntity.hiddenNeighborCount > 0
               && !selectedEntity.canExpand ? (
                 <p className="large-graph-warning" role="status">
-                  {t('largeGraph.warning', { count: selectedEntity.hiddenNeighborCount.toLocaleString(), noun: selectedEntity.hiddenNeighborCount === 1 ? t('largeGraph.remains') : t('largeGraph.remain'), limit: graphView.visibleNodeCount.toLocaleString() })}
+                  {t('largeGraph.warning', { count: selectedEntity.hiddenNeighborCount, vars: { count: selectedEntity.hiddenNeighborCount.toLocaleString() }, noun: selectedEntity.hiddenNeighborCount === 1 ? t('largeGraph.remains') : t('largeGraph.remain'), limit: graphView.visibleNodeCount.toLocaleString() })}
                 </p>
               ) : appliedSearch && graphView.searchMatchCount > 0 ? (
                 <p className="large-graph-result">
-                  {t('largeGraph.matching', { count: graphView.searchMatchCount.toLocaleString(), noun: graphView.searchMatchCount === 1 ? t('largeGraph.entity') : t('largeGraph.entities') })}
+                  {t('largeGraph.matching', { count: graphView.searchMatchCount, vars: { count: graphView.searchMatchCount.toLocaleString() }, noun: graphView.searchMatchCount === 1 ? t('largeGraph.entity') : t('largeGraph.entities') })}
                 </p>
               ) : appliedSearch ? (
                 <p className="large-graph-warning" role="alert">
