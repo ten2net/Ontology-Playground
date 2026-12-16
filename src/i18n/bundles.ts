@@ -15,9 +15,13 @@ import { header as enHeader } from './locales/en/header';
 import { header as zhHeader } from './locales/zh-CN/header';
 import { gallery as enGallery } from './locales/en/gallery';
 import { gallery as zhGallery } from './locales/zh-CN/gallery';
+import { learn as enLearn } from './locales/en/learn';
+import { learn as zhLearn } from './locales/zh-CN/learn';
+import { command as enCommand } from './locales/en/command';
+import { command as zhCommand } from './locales/zh-CN/command';
 
 /** All registered locale bundles, keyed by language. */
 export const bundles: Record<Language, LocaleBundle> = {
-  en: { common: enCommon, help: enHelp, panels: enPanels, graph: enGraph, designer: enDesigner, io: enIo, header: enHeader, gallery: enGallery },
-  'zh-CN': { common: zhCommon, help: zhHelp, panels: zhPanels, graph: zhGraph, designer: zhDesigner, io: zhIo, header: zhHeader, gallery: zhGallery },
+  en: { common: enCommon, help: enHelp, panels: enPanels, graph: enGraph, designer: enDesigner, io: enIo, header: enHeader, gallery: enGallery, learn: enLearn, command: enCommand },
+  'zh-CN': { common: zhCommon, help: zhHelp, panels: zhPanels, graph: zhGraph, designer: zhDesigner, io: zhIo, header: zhHeader, gallery: zhGallery, learn: zhLearn, command: zhCommand },
 };
