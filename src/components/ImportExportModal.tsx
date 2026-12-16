@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { X, Upload, Download, FileJson, AlertCircle, CheckCircle, RotateCcw, Copy, FileText, Table, Share2, Cloud } from 'lucide-react';
 import { useAppStore } from '../store/appStore';
+import { useT, useCommonT } from '../i18n';
 import {
   serializeToRDF,
   type RdfExportProfile,
@@ -56,6 +57,8 @@ const sampleSchema = `{
 }`;
 
 export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalProps) {
+  const { t } = useT('io');
+  const { t: tc } = useCommonT();
   const {
     currentOntology,
     dataBindings,
@@ -157,7 +160,7 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
       try {
         const result = event.target?.result;
         if (!(result instanceof ArrayBuffer)) {
-          throw new Error('The selected file could not be read as bytes.');
+          throw new Error(t('io.fileNotBytes'));
         }
         const bytes = new Uint8Array(result);
         const content = decodeRdfBytes(bytes);
@@ -182,7 +185,7 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
           const parsed = JSON.parse(content);
 
           if (!parsed.ontology || !parsed.ontology.entityTypes || !parsed.ontology.relationships) {
-            throw new Error('Invalid ontology structure. Must have ontology.entityTypes and ontology.relationships.');
+            throw new Error(t('io.invalidStructure'));
           }
 
           ontology = parsed.ontology;
@@ -218,7 +221,7 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
         } else {
           const message = err instanceof Error
             ? err.message
-            : 'Failed to parse file';
+            : t('io.parseFailed');
           setErrorMessage(`RDF parse error: ${message}`);
         }
       }
@@ -229,7 +232,7 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
       }
       if (!isCurrentRequest()) return;
       setImportStatus('error');
-      setErrorMessage('The selected file could not be read.');
+      setErrorMessage(t('io.fileNotReadable'));
     };
     reader.onabort = () => {
       if (activeFileReader.current === reader) {
@@ -274,7 +277,7 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
       } else if (exportFormat === 'rdf' && rdfDocument) {
         const ready = await ensureCurrentRdfDocument();
         if (!ready) {
-          throw new Error('The complete RDF source is not available.');
+          throw new Error(t('io.sourceUnavailable'));
         }
         if (!isCurrentRequest()) return;
         const exported = await exportRdfDocument(ready, {
@@ -320,7 +323,7 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
     } catch (error) {
       if (!isCurrentRequest()) return;
       setExportError(
-        error instanceof Error ? error.message : 'RDF export failed',
+        error instanceof Error ? error.message : t('io.rdfExportFailed'),
       );
     } finally {
       if (isCurrentRequest()) setIsExporting(false);
@@ -442,10 +445,10 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
           <div>
             <h2 style={{ fontSize: 24, fontWeight: 600 }}>Import / Export Ontology</h2>
             <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginTop: 4 }}>
-              Load your own ontology or export the current one
+              {t('io.subtitle')}
             </p>
           </div>
-          <button className="icon-btn" onClick={closeModal}>
+          <button className="icon-btn" onClick={closeModal} aria-label={tc('common.close')}>
             <X size={20} />
           </button>
         </div>
@@ -461,7 +464,7 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
           alignItems: 'center'
         }}>
           <div>
-            <div style={{ fontSize: 13, color: 'var(--text-tertiary)', marginBottom: 4 }}>Currently Loaded</div>
+            <div style={{ fontSize: 13, color: 'var(--text-tertiary)', marginBottom: 4 }}>{t('io.currentlyLoaded')}</div>
             <div style={{ fontSize: 16, fontWeight: 600 }}>{currentOntology.name}</div>
             <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
               {currentOntology.entityTypes.length} entity types, {currentOntology.relationships.length} relationships
@@ -554,9 +557,9 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
             }}>
               <Upload size={24} color="var(--ms-blue)" />
             </div>
-            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>Import Ontology</div>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{t('io.import')}</div>
             <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-              {LEGACY_FORMATS_ENABLED ? 'Drop JSON or RDF/OWL file here' : 'Drop RDF/OWL (.rdf, .owl, .iq) file here'}
+              {LEGACY_FORMATS_ENABLED ? t('io.dropLegacy') : t('io.dropRdf')}
             </div>
           </div>
 
@@ -581,7 +584,7 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
             }}>
               <Download size={24} color="var(--ms-green)" />
             </div>
-            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12 }}>Export Current</div>
+            <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12 }}>{t('io.export')}</div>
             
             {/* Format Selector — only shown when legacy formats are enabled */}
             {LEGACY_FORMATS_ENABLED && (
@@ -654,7 +657,7 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
                     alignItems: 'center',
                     gap: 4
                   }}
-                  title="RDF/XML export"
+                  title={t('io.rdfExport')}
                 >
                   <Share2 size={12} />
                   RDF
@@ -665,11 +668,8 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
             {exportFormat === 'rdf' && rdfDocument && (
               <>
                 <SourceFidelityNote className="import-export-source-fidelity-note">
-                  <strong>Complete RDF preservation:</strong>{' '}
-                  {currentCatalogueEntry?.name ?? currentOntology.name} will
-                  download as its exact original bytes until a supported semantic
-                  edit is made. Modified exports retain every unrelated RDF
-                  statement.
+                  <strong>{t('io.completePreservation')}</strong>{' '}
+                  {currentCatalogueEntry?.name ?? currentOntology.name} {t('io.preservationBody')}
                 </SourceFidelityNote>
                 <label style={{
                   alignItems: 'flex-start',
@@ -787,12 +787,12 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
               style={{ width: '100%' }}
             >
               {isExporting
-                ? 'Preparing complete RDF…'
+                ? t('io.downloading')
                 : rdfDocument && exportFormat === 'rdf'
-                  ? 'Download complete RDF'
+                  ? t('io.downloadComplete')
                   : LEGACY_FORMATS_ENABLED
-                    ? `Download .${exportFormat}`
-                    : 'Download RDF/OWL'}
+                    ? t('io.downloadFormat', { format: exportFormat })
+                    : t('io.downloadRdf')}
             </button>
             {exportError && (
               <div role="alert" className="import-status error">
@@ -807,12 +807,12 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
                   onClick={onFabricPush}
                   disabled={Boolean(rdfDocument)}
                   title={rdfDocument
-                    ? 'Fabric push is unavailable because its API cannot preserve the complete RDF source.'
+                    ? t('io.fabricUnavailable')
                     : undefined}
                   style={{ width: '100%', marginTop: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                 >
                   <Cloud size={14} />
-                  Push to Microsoft Fabric
+                  {t('io.pushFabric')}
                 </button>
                 {rdfDocument && (
                   <SourceFidelityNote className="import-export-source-fidelity-note">
@@ -847,7 +847,7 @@ export function ImportExportModal({ onClose, onFabricPush }: ImportExportModalPr
                 onClick={handleCopySchema}
               >
                 <Copy size={12} style={{ marginRight: 4 }} />
-                {copied ? 'Copied!' : 'Copy'}
+                {copied ? t('io.copied') : t('io.copy')}
               </button>
             </div>
             <pre style={{ 
