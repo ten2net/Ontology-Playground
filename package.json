@@ -16,6 +16,7 @@
     "preview": "vite preview",
     "security:setup": "sh scripts/security-setup.sh",
     "secrets:scan": "gitleaks detect --source . --redact --config .gitleaks.toml",
+    "i18n:validate": "tsx scripts/validate-i18n.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:a11y": "vitest run src/a11y",

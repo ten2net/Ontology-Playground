@@ -403,6 +403,18 @@ body {
   color: var(--text-primary);
 }
 
+/* Language switcher badge */
+.header-lang-btn .header-lang-code {
+  position: absolute;
+  right: 4px;
+  bottom: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
 /* Tooltips */
 .icon-btn[data-tooltip]::after {
   content: attr(data-tooltip);

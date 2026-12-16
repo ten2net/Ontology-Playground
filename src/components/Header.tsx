@@ -8,7 +8,8 @@ import {
   exportRdfDocument,
   isSameRdfDocumentRevision,
 } from '../lib/rdf/document';
-import { Palette, Check, Database, Trophy, HelpCircle, FileJson, LayoutGrid, Sparkles, FileText, Share2, PenTool, BookOpen, Menu, X, Download, Info } from 'lucide-react';
+import { Palette, Check, Database, Trophy, HelpCircle, FileJson, LayoutGrid, Sparkles, FileText, Share2, PenTool, BookOpen, Menu, X, Download, Info, Languages } from 'lucide-react';
+import { useT } from '../i18n';
 
 interface HeaderProps {
   onAboutClick: () => void;
@@ -41,6 +42,7 @@ export function Header({ onAboutClick, onHelpClick, onDataSourcesClick, onImport
   const menuRef = useRef<HTMLDivElement>(null);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const themeMenuRef = useRef<HTMLDivElement>(null);
+  const { t, language, setLanguage } = useT('common');
   const shareRequestId = useRef(0);
   const mounted = useRef(true);
 
@@ -284,6 +286,15 @@ export function Header({ onAboutClick, onHelpClick, onDataSourcesClick, onImport
         </button>
         <button className="icon-btn" onClick={onDataSourcesClick} data-tooltip="Data Sources" aria-label="Data Sources">
           <Database size={20} />
+        </button>
+        <button
+          className="icon-btn header-lang-btn"
+          onClick={() => setLanguage(language === 'en' ? 'zh-CN' : 'en')}
+          data-tooltip={t('language.switch')}
+          aria-label={t('language.switch')}
+        >
+          <Languages size={20} />
+          <span className="header-lang-code">{language === 'en' ? 'EN' : '中'}</span>
         </button>
         <div className="theme-picker" ref={themeMenuRef}>
           <button
