@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { GraphView } from '../lib/graphView';
 import { SemanticDepthSlider } from './SemanticDepthSlider';
+import { useT } from '../i18n';
 
 interface LargeGraphControlsProps {
   graphView: GraphView;
@@ -43,6 +44,7 @@ export function LargeGraphControls({
   onShowOverview,
 }: LargeGraphControlsProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const { t } = useT('graph');
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -52,12 +54,12 @@ export function LargeGraphControls({
   return (
     <section
       className={`large-graph-panel${collapsed ? ' large-graph-panel--collapsed' : ''}`}
-      aria-label="Large ontology controls"
+      aria-label={t('largeGraph.ariaLabel')}
     >
       <div className="large-graph-header">
         <div>
-          <div className="large-graph-title">Semantic overview</div>
-          <div className="large-graph-tier">Focused hierarchy view</div>
+          <div className="large-graph-title">{t('largeGraph.title')}</div>
+          <div className="large-graph-tier">{t('largeGraph.tier')}</div>
         </div>
         <button
           type="button"
@@ -65,39 +67,36 @@ export function LargeGraphControls({
           aria-expanded={!collapsed}
           onClick={() => setCollapsed((value) => !value)}
         >
-          {collapsed ? 'Open' : 'Hide'}
+          {collapsed ? t('largeGraph.open') : t('largeGraph.hide')}
         </button>
       </div>
 
       {!collapsed && (
         <>
           <p className="large-graph-counts" aria-live="polite">
-            Showing {graphView.visibleNodeCount.toLocaleString()} of{' '}
-            {totalNodeCount.toLocaleString()} entities and{' '}
-            {graphView.visibleEdgeCount.toLocaleString()} of{' '}
-            {totalEdgeCount.toLocaleString()} relationships.
+            {t('largeGraph.counts', { visibleNodes: graphView.visibleNodeCount.toLocaleString(), totalNodes: totalNodeCount.toLocaleString(), visibleEdges: graphView.visibleEdgeCount.toLocaleString(), totalEdges: totalEdgeCount.toLocaleString() })}
           </p>
 
           <form className="large-graph-search" onSubmit={handleSubmit}>
-            <label htmlFor="large-graph-search">Jump to an entity</label>
+            <label htmlFor="large-graph-search">{t('largeGraph.jumpLabel')}</label>
             <div>
               <input
                 id="large-graph-search"
                 type="search"
                 value={searchInput}
                 onChange={(event) => onSearchInputChange(event.target.value)}
-                placeholder="Name, ID, or keyword"
+                placeholder={t('largeGraph.searchPlaceholder')}
               />
-              <button type="submit">Find</button>
+              <button type="submit">{t('largeGraph.find')}</button>
             </div>
           </form>
 
           <div className="large-graph-options">
             <div className="large-graph-detail-header">
               <label htmlFor="large-graph-depth">
-                Detail: <strong>{depth} {depth === 1 ? 'hop' : 'hops'}</strong>
+                Detail: <strong>{t('largeGraph.detail', { depth, unit: depth === 1 ? t('largeGraph.hop') : t('largeGraph.hops') })}</strong>
                 <span className="large-graph-depth-max">
-                  {' '}· max {maxDepth}
+                  {' '}{t('largeGraph.max', { max: maxDepth })}
                 </span>
               </label>
               <button
@@ -105,7 +104,7 @@ export function LargeGraphControls({
                 disabled={!canReset}
                 onClick={onShowOverview}
               >
-                Reset view
+                {t('largeGraph.resetView')}
               </button>
             </div>
             <SemanticDepthSlider
@@ -114,8 +113,8 @@ export function LargeGraphControls({
               value={depth}
               disabled={maxDepth <= 1}
               onDepthChange={onDepthChange}
-              aria-label={`Detail: ${depth} ${depth === 1 ? 'hop' : 'hops'}`}
-              aria-valuetext={`${depth} ${depth === 1 ? 'hop' : 'hops'}`}
+              aria-label={t('largeGraph.detail', { depth, unit: depth === 1 ? t('largeGraph.hop') : t('largeGraph.hops') })}
+              aria-valuetext={`${depth} ${depth === 1 ? t('largeGraph.hop') : t('largeGraph.hops')}`}
             />
           </div>
 
@@ -123,10 +122,10 @@ export function LargeGraphControls({
             {selectedEntity?.isExpanded ? (
               <button
                 type="button"
-                aria-label={`Hide shown neighbors for ${selectedEntity.name}`}
+                aria-label={t('largeGraph.hideNeighborsLabel', { name: selectedEntity.name })}
                 onClick={onCollapseSelectedEntity}
               >
-                Hide shown neighbors
+                {t('largeGraph.hideNeighbors')}
               </button>
             ) : selectedEntity
               && selectedEntity.hiddenNeighborCount > 0
@@ -134,23 +133,16 @@ export function LargeGraphControls({
                 <button
                   type="button"
                   disabled={!selectedEntity.canExpand}
-                  aria-label={`Show ${selectedEntity.hiddenNeighborCount} hidden ${
-                    selectedEntity.hiddenNeighborCount === 1
-                      ? 'neighbor'
-                      : 'neighbors'
-                  } for ${selectedEntity.name}`}
+                  aria-label={t('largeGraph.showNeighborsLabel', { count: selectedEntity.hiddenNeighborCount, noun: selectedEntity.hiddenNeighborCount === 1 ? t('largeGraph.neighbor') : t('largeGraph.neighbors'), name: selectedEntity.name })}
                   onClick={onExpandSelectedEntity}
                 >
-                  Show {selectedEntity.hiddenNeighborCount.toLocaleString()}{' '}
-                  hidden {selectedEntity.hiddenNeighborCount === 1
-                    ? 'neighbor'
-                    : 'neighbors'}
+                  {t('largeGraph.showNeighbors', { count: selectedEntity.hiddenNeighborCount.toLocaleString(), noun: selectedEntity.hiddenNeighborCount === 1 ? t('largeGraph.neighbor') : t('largeGraph.neighbors') })}
                 </button>
               ) : (
                 <button type="button" disabled>
                   {!selectedEntity
-                    ? 'Select a +N entity to show neighbors'
-                    : 'No hidden neighbors for this entity'}
+                    ? t('largeGraph.selectN')
+                    : t('largeGraph.noHidden')}
                 </button>
               )}
           </div>
@@ -159,30 +151,20 @@ export function LargeGraphControls({
               && selectedEntity.hiddenNeighborCount > 0
               && !selectedEntity.canExpand ? (
                 <p className="large-graph-warning" role="status">
-                  {selectedEntity.hiddenNeighborCount.toLocaleString()}{' '}
-                  {selectedEntity.hiddenNeighborCount === 1
-                    ? 'neighbor remains'
-                    : 'neighbors remain'}{' '}
-                  hidden because the{' '}
-                  {graphView.visibleNodeCount.toLocaleString()}-entity view
-                  limit is full. Hide a shown neighborhood to make room.
+                  {t('largeGraph.warning', { count: selectedEntity.hiddenNeighborCount.toLocaleString(), noun: selectedEntity.hiddenNeighborCount === 1 ? t('largeGraph.remains') : t('largeGraph.remain'), limit: graphView.visibleNodeCount.toLocaleString() })}
                 </p>
               ) : appliedSearch && graphView.searchMatchCount > 0 ? (
                 <p className="large-graph-result">
-                  {graphView.searchMatchCount.toLocaleString()} matching{' '}
-                  {graphView.searchMatchCount === 1 ? 'entity' : 'entities'}.
+                  {t('largeGraph.matching', { count: graphView.searchMatchCount.toLocaleString(), noun: graphView.searchMatchCount === 1 ? t('largeGraph.entity') : t('largeGraph.entities') })}
                 </p>
               ) : appliedSearch ? (
                 <p className="large-graph-warning" role="alert">
-                  No matching entity was found. Showing hierarchy roots instead.
+                  {t('largeGraph.noMatch')}
                 </p>
               ) : null}
           </div>
           <p className="large-graph-hint">
-            Select a dashed “+N” entity to show its neighbor action beside the
-            node. Hide a shown neighborhood here, or select another “+N” entity
-            to continue. Selecting any entity also labels its visible
-            relationships.
+            {t('largeGraph.hint')}
           </p>
         </>
       )}

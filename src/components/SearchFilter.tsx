@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Filter, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { useT } from '../i18n';
 import { useAppStore } from '../store/appStore';
 import {
   LARGE_ONTOLOGY_LIST_LIMIT,
@@ -8,6 +9,7 @@ import {
 } from '../lib/ontologyScale';
 
 export function SearchFilter() {
+  const { t } = useT('graph');
   const [searchQuery, setSearchQuery] = useState('');
   const [isExpanded, setIsExpanded] = useState(true);
   const [showEntities, setShowEntities] = useState(true);
@@ -127,7 +129,7 @@ export function SearchFilter() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search entities, properties..."
+                  placeholder={t('search.placeholder')}
                   style={{
                     width: '100%',
                     padding: '8px 30px 8px 32px',
@@ -192,7 +194,7 @@ export function SearchFilter() {
             </div>
 
             {/* Results or Quick Access */}
-            <div style={{ maxHeight: 200, overflowY: 'auto' }} tabIndex={0} aria-label="Search results">
+            <div style={{ maxHeight: 200, overflowY: 'auto' }} tabIndex={0} aria-label={t('search.results')}>
               {hasQuery && !hasResults && (
                 <div style={{ 
                   padding: 12, 

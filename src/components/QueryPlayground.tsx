@@ -1,11 +1,13 @@
 import { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useT } from '../i18n';
 import { useAppStore } from '../store/appStore';
 import { processQuery, generateQuerySuggestions } from '../data/queryEngine';
 import { parseInlineEmphasis } from '../lib/contentSafety';
 import { Search, Sparkles, X, Lightbulb } from 'lucide-react';
 
 export function QueryPlayground() {
+  const { t } = useT('graph');
   const [input, setInput] = useState('');
   const [result, setResult] = useState<string | null>(null);
   const [interpretation, setInterpretation] = useState<string | null>(null);
@@ -102,14 +104,14 @@ export function QueryPlayground() {
           onKeyPress={handleKeyPress}
         />
         {input && (
-          <button className="icon-btn" onClick={handleClear} title="Clear" aria-label="Clear query">
+          <button className="icon-btn" onClick={handleClear} title={t('pathFinder.clear')} aria-label={t('query.clear')}>
             <X size={18} />
           </button>
         )}
         <button 
           className="btn btn-primary" 
           onClick={handleQuery}
-          aria-label="Run query"
+          aria-label={t('query.run')}
           disabled={isProcessing}
         >
           {isProcessing ? (

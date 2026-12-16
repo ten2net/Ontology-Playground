@@ -67,19 +67,24 @@ export interface TranslateOptions {
   vars?: Record<string, string | number>;
   /** Ordered/positional values substituted for `{0}`, `{1}`, … */
   args?: Array<string | number>;
+  /** Named placeholders may also be passed directly, e.g. `{ depth, unit }`. */
+  [key: string]: string | number | Record<string, string | number> | Array<string | number> | undefined;
 }
 
 function interpolate(template: string, options: TranslateOptions): string {
   let result = template;
+  // Named placeholders can be supplied directly as options keys (e.g.
+  // `{ depth, unit }`) or grouped under `vars`; both are accepted.
+  const named: Record<string, string | number> = { ...options.vars };
+  for (const [key, value] of Object.entries(options)) {
+    if (key === 'vars' || key === 'args' || key === 'count') continue;
+    if (typeof value === 'string' || typeof value === 'number') named[key] = value;
+  }
   // `count` doubles as the `{count}` placeholder so callers don't have to
   // supply it twice for the common "N items" pattern.
-  if (options.count !== undefined) {
-    result = result.replaceAll('{count}', String(options.count));
-  }
-  if (options.vars) {
-    for (const [key, value] of Object.entries(options.vars)) {
-      result = result.replaceAll(`{${key}}`, String(value));
-    }
+  if (options.count !== undefined) named.count = options.count;
+  for (const [key, value] of Object.entries(named)) {
+    result = result.replaceAll(`{${key}}`, String(value));
   }
   if (options.args) {
     options.args.forEach((value, index) => {
