@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useT } from '../i18n';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { EntityType } from '../data/ontology';
 
@@ -43,6 +44,7 @@ export function GraphLegend({
 }: GraphLegendProps) {
   const entityTypeCount = entityTypes.length + hiddenCount;
   const [collapsed, setCollapsed] = useState(() => defaultCollapsed(entityTypeCount));
+  const { t } = useT('panels');
 
   // Loading a much larger ontology re-applies the size heuristic, so importing
   // a big taxonomy into an open session doesn't bury the graph. An explicit
@@ -70,10 +72,10 @@ export function GraphLegend({
         aria-controls="graph-legend-body"
         // Keeps the visible "Entity Types" label inside the accessible name
         // (WCAG 2.5.3) while still saying what the button does.
-        aria-label={collapsed ? 'Show Entity Types legend' : 'Hide Entity Types legend'}
-        title={collapsed ? 'Show Entity Types legend' : 'Hide Entity Types legend'}
+        aria-label={collapsed ? t('legend.show') : t('legend.hide')}
+        title={collapsed ? t('legend.show') : t('legend.hide')}
       >
-        <span className="legend-title">Entity Types</span>
+        <span className="legend-title">{t('legend.title')}</span>
         <span className="legend-count">{entityTypeCount}</span>
         {collapsed ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
       </button>
@@ -88,7 +90,7 @@ export function GraphLegend({
           ))}
           {hiddenCount > 0 && (
             <div className="legend-item legend-more">
-              + {hiddenCount.toLocaleString()} more visible in the graph
+              {t('legend.more', { count: hiddenCount.toLocaleString() })}
             </div>
           )}
         </div>

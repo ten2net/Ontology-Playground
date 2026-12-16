@@ -71,6 +71,11 @@ export interface TranslateOptions {
 
 function interpolate(template: string, options: TranslateOptions): string {
   let result = template;
+  // `count` doubles as the `{count}` placeholder so callers don't have to
+  // supply it twice for the common "N items" pattern.
+  if (options.count !== undefined) {
+    result = result.replaceAll('{count}', String(options.count));
+  }
   if (options.vars) {
     for (const [key, value] of Object.entries(options.vars)) {
       result = result.replaceAll(`{${key}}`, String(value));

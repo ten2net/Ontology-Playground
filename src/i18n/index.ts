@@ -1,4 +1,5 @@
-export { I18nProvider, useI18n, useT, DEFAULT_LANGUAGE } from './I18nProvider';
+export { I18nProvider, useI18n, useT, useCommonT, DEFAULT_LANGUAGE } from './I18nProvider';
+export { TRich } from './TRich';
 export type { I18nContextValue, I18nProviderProps } from './I18nProvider';
 export {
   detectLanguage,

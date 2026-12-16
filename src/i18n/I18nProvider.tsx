@@ -92,4 +92,9 @@ export function useT(namespace: string) {
   return { t: scoped, language, setLanguage };
 }
 
+/** Convenience: translate common strings (buttons like Close/Cancel/Save). */
+export function useCommonT() {
+  return useT('common');
+}
+
 export { DEFAULT_LANGUAGE };
