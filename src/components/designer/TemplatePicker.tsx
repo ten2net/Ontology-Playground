@@ -1,5 +1,6 @@
 import { designerTemplates } from '../../data/designerTemplates';
 import { useDesignerStore } from '../../store/designerStore';
+import { useT } from '../../i18n';
 
 interface TemplatePickerProps {
   onTemplateSelected?: () => void;
@@ -9,12 +10,13 @@ export function TemplatePicker({
   onTemplateSelected,
 }: TemplatePickerProps = {}) {
   const loadDraft = useDesignerStore((s) => s.loadDraft);
+  const { t } = useT('designer');
 
   return (
     <div className="template-picker">
       <div className="template-picker-header">
-        <h3>Start from a template</h3>
-        <p>Pick a domain to get started quickly, or add entities manually.</p>
+        <h3>{t('designer.templateTitle')}</h3>
+        <p>{t('designer.templateBody')}</p>
       </div>
       <div className="template-picker-grid">
         {designerTemplates.map((t) => (

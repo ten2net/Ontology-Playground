@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X, Github, ExternalLink, Download, Check } from 'lucide-react';
 import { useDesignerStore } from '../../store/designerStore';
 import { serializeToRDF } from '../../lib/rdf/serializer';
+import { useT, useCommonT } from '../../i18n';
 
 interface SubmitCatalogueModalProps {
   onClose: () => void;
@@ -10,6 +11,8 @@ interface SubmitCatalogueModalProps {
 const REPO_URL = 'https://github.com/microsoft/Ontology-Playground';
 
 export function SubmitCatalogueModal({ onClose }: SubmitCatalogueModalProps) {
+  const { t } = useT('designer');
+  const { t: tc } = useCommonT();
   const ontology = useDesignerStore((s) => s.ontology);
   const rdfDocument = useDesignerStore((s) => s.rdfDocument);
   const [downloaded, setDownloaded] = useState(false);
@@ -72,43 +75,43 @@ export function SubmitCatalogueModal({ onClose }: SubmitCatalogueModalProps) {
 
         <div className="submit-step">
           <p className="submit-description">
-            Share your ontology with the community! Download the files below,
+            {t('designer.submitIntro1')}
             then open a pull request on the{' '}
             <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
-              Ontology Playground repo <ExternalLink size={12} />
+              t('designer.submitIntroLink') <ExternalLink size={12} />
             </a>.
           </p>
 
           <div className="submit-instructions">
-            <h3>How to submit</h3>
+            <h3>{t('designer.submitHow')}</h3>
             <ol>
-              <li>Download your ontology RDF and metadata files below.</li>
+              <li>{t('designer.submitStep1')}</li>
               <li>
                 <a href={`${REPO_URL}/fork`} target="_blank" rel="noopener noreferrer">
-                  Fork the repository <ExternalLink size={12} />
+                  t('designer.submitFork') <ExternalLink size={12} />
                 </a>
               </li>
               <li>
-                Add the files under{' '}
+                t('designer.submitStep3'){' '}
                 <code>catalogue/community/your-username/</code>
               </li>
-              <li>Edit <code>metadata.json</code> — fill in your name, category, and tags.</li>
-              <li>Open a pull request against <code>main</code>.</li>
+              <li>{t('designer.submitStep4')} <code>metadata.json</code> {t('designer.submitStep4Rest')}</li>
+              <li>{t('designer.submitStep5')} <code>main</code>.</li>
             </ol>
           </div>
 
           <div className="submit-download-actions">
             <button className="designer-action-btn primary" onClick={handleDownloadRdf}>
-              <Download size={14} /> Download RDF
+              <Download size={14} /> t('designer.downloadRdf')
               {downloaded && <Check size={14} style={{ marginLeft: 4 }} />}
             </button>
             <button className="designer-action-btn secondary" onClick={handleDownloadMetadata}>
-              <Download size={14} /> Download metadata.json
+              <Download size={14} /> t('designer.downloadMetadata')
             </button>
           </div>
 
           <div className="submit-form-actions">
-            <button className="designer-action-btn secondary" onClick={onClose}>Close</button>
+            <button className="designer-action-btn secondary" onClick={onClose}>{tc('common.close')}</button>
           </div>
         </div>
       </div>

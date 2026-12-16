@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useDesignerStore } from '../store/designerStore';
 import { useAppStore, themeClass } from '../store/appStore';
+import { useT } from '../i18n';
 import { navigate } from '../lib/router';
 import { loadCatalogueEntry } from '../lib/catalogue';
 import {
@@ -22,7 +23,9 @@ interface OntologyDesignerProps {
   route: Route & { page: 'designer' };
 }
 
-export function OntologyDesigner({ route }: OntologyDesignerProps) {
+export function OntologyDesigner({
+  route }: OntologyDesignerProps) {
+  const { t } = useT('designer');
   const {
     ontology,
     rdfDocument,
@@ -143,7 +146,7 @@ export function OntologyDesigner({ route }: OntologyDesignerProps) {
       {/* Top bar */}
       <div className="designer-topbar">
         <button className="designer-back-btn" onClick={() => navigate({ page: 'home' })}>
-          <ArrowLeft size={16} /> Back
+          <ArrowLeft size={16} /> {t('designer.back')}
         </button>
         <div className="designer-meta-fields">
           <input
@@ -151,10 +154,10 @@ export function OntologyDesigner({ route }: OntologyDesignerProps) {
             type="text"
             value={ontology.name}
             onChange={(e) => setOntologyName(e.target.value)}
-            placeholder="Ontology name"
+            placeholder={t('designer.ontologyName')}
             disabled={!canEditOntologyName}
             title={!canEditOntologyName
-              ? 'This value has no unambiguous RDF label mapping'
+              ? t('designer.noLabelMapping')
               : undefined}
           />
           <input
@@ -162,10 +165,10 @@ export function OntologyDesigner({ route }: OntologyDesignerProps) {
             type="text"
             value={ontology.description}
             onChange={(e) => setOntologyDescription(e.target.value)}
-            placeholder="Description"
+            placeholder={t('designer.description')}
             disabled={!canEditOntologyDescription}
             title={!canEditOntologyDescription
-              ? 'This value has no unambiguous RDF comment mapping'
+              ? t('designer.noCommentMapping')
               : undefined}
           />
         </div>
@@ -178,16 +181,16 @@ export function OntologyDesigner({ route }: OntologyDesignerProps) {
       {mutationError && (
         <div role="alert" className="designer-import-error">
           {mutationError}{' '}
-          <button type="button" onClick={clearMutationError}>Dismiss</button>
+          <button type="button" onClick={clearMutationError}>{t('designer.dismiss')}</button>
         </div>
       )}
       {rdfDocument && (
         <SourceFidelityNote className="designer-source-fidelity-note">
-          <strong>Complete RDF mode:</strong> The full source for{' '}
-          {editingCatalogueEntry?.name ?? ontology.name} remains authoritative.
+          <strong>{t('designer.completeMode')}</strong> {t('designer.completeModeBody')}{' '}
+          {editingCatalogueEntry?.name ?? ontology.name} {t('designer.completeModeRest')}
           Only unambiguous labels, comments, and direct subclass edges are
           editable; all other RDF statements remain preserved and read-only.
-          {' '}Source SHA-256: <code>{rdfDocument.source.hash}</code>;
+          {' '}t('designer.sourceSha') <code>{rdfDocument.source.hash}</code>;
           source statements: {rdfDocument.originalQuads.length.toLocaleString()};
           current statements:{' '}
           {rdfDocumentStatementCount(rdfDocument).toLocaleString()};
