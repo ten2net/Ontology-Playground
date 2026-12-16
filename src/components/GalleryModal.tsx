@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Layers, ArrowRight, Search, Code, User, Pencil, Share2, ExternalLink, Scale, FileCheck2, Download } from 'lucide-react';
 import { useDesignerStore } from '../store/designerStore';
 import { useAppStore } from '../store/appStore';
+import { useT } from '../i18n';
 import { serializeToRDF } from '../lib/rdf/serializer';
 import { highlightRdf, RDF_HIGHLIGHT_DARK, RDF_HIGHLIGHT_LIGHT } from '../lib/rdf/highlighter';
 import { SourceFidelityNote } from './SourceFidelityNote';
@@ -40,6 +41,7 @@ type RdfView = {
 };
 
 export function GalleryModal({ onClose }: GalleryModalProps) {
+  const { t } = useT('gallery');
   const { currentOntology, loadOntology } = useAppStore();
 
   const [catalogue, setCatalogue] = useState<CatalogueEntry[]>([]);
@@ -186,7 +188,7 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
           ...current,
           [entry.id]: loadError instanceof Error
             ? loadError.message
-            : 'Failed to load ontology payload',
+            : t('gallery.loadFailed'),
         }));
       }
       return null;
@@ -199,7 +201,7 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
         });
       }
     }
-  }, [loadedEntries]);
+  }, [loadedEntries, t]);
 
   const handleLoadOntology = async (entry: CatalogueEntry) => {
     const actionId = ++latestActionRef.current;
@@ -274,7 +276,7 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
           ...current,
           [entry.id]: sourceError instanceof Error
             ? sourceError.message
-            : 'Failed to load original RDF source',
+            : t('gallery.sourceFailed'),
         }));
       }
     } finally {
@@ -353,7 +355,7 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
           ...current,
           [entry.id]: sourceError instanceof Error
             ? sourceError.message
-            : 'Failed to load complete RDF source',
+            : t('gallery.completeFailed'),
         }));
       }
     } finally {
@@ -400,7 +402,7 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
           <div>
-            <h2 style={{ fontSize: 24, fontWeight: 600 }}>Ontology Gallery</h2>
+            <h2 style={{ fontSize: 24, fontWeight: 600 }}>{t('gallery.title')}</h2>
             <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginTop: 4 }}>
               Browse and load ontologies from the catalogue
             </p>
@@ -416,7 +418,7 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
             <Search size={16} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-tertiary)' }} />
             <input
               type="text"
-              placeholder="Search by name, tag, author, license…"
+              placeholder={t('gallery.search')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{
@@ -450,10 +452,10 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
               fontSize: 13,
             }}
           >
-            <option value="all">All sources</option>
-            <option value="official">Official</option>
-            <option value="external">External</option>
-            <option value="community">Community</option>
+            <option value="all">{t('gallery.allSources')}</option>
+            <option value="official">{t('gallery.official')}</option>
+            <option value="external">{t('gallery.external')}</option>
+            <option value="community">{t('gallery.community')}</option>
           </select>
           <select
             value={categoryFilter}
@@ -475,7 +477,7 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
               fontSize: 13,
             }}
           >
-            <option value="all">All categories</option>
+            <option value="all">{t('gallery.allCategories')}</option>
             {categories.map((cat) => (
               <option key={cat} value={cat}>
                 {CATEGORY_LABELS[cat] ?? cat}
@@ -487,7 +489,7 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
         {/* Loading / Error / Empty */}
         {loading && (
           <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-secondary)' }}>
-            Loading catalogue…
+            {t('gallery.loading')}
           </div>
         )}
         {error && (
@@ -740,8 +742,8 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
                         <button
                           className="btn btn-secondary"
                           style={{ padding: '5px 8px', fontSize: 11 }}
-                          title="View the hash-verified original RDF source"
-                          aria-label={`View original RDF source for ${entry.name}`}
+                          title={t('gallery.viewOriginalTitle')}
+                          aria-label={t('gallery.viewOriginalLabel', { name: entry.name })}
                           disabled={isLoadingSource}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -749,7 +751,7 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
                           }}
                         >
                           <FileCheck2 size={13} />
-                          {isLoadingSource ? 'Loading…' : 'Complete RDF'}
+                          {isLoadingSource ? t('gallery.loadingShort') : t('gallery.completeRdf')}
                         </button>
                       )}
                       {!hasCatalogueSourceArtifact(entry) && (
@@ -757,9 +759,9 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
                           className="btn btn-secondary"
                           style={{ padding: '5px 8px', fontSize: 11 }}
                           title={isLoadingEntry
-                            ? 'Loading ontology payload'
-                            : 'View Playground-generated RDF'}
-                          aria-label={`View generated RDF for ${entry.name}`}
+                            ? t('gallery.loadingPayload')
+                            : t('gallery.viewGenerated')}
+                          aria-label={t('gallery.viewGeneratedLabel', { name: entry.name })}
                           disabled={isLoadingEntry}
                           onClick={(e) => {
                             e.stopPropagation();
@@ -767,13 +769,13 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
                           }}
                         >
                           <Code size={13} />
-                          Generated
+                          {t('gallery.generated')}
                         </button>
                       )}
                       <button
                         className="btn btn-secondary"
                         style={{ padding: '5px 8px', fontSize: 11 }}
-                        title={copiedEmbedId === entry.id ? 'Copied!' : 'Copy embed code'}
+                        title={copiedEmbedId === entry.id ? t('gallery.copied') : t('gallery.copyEmbed')}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleCopyEmbed(entry);
@@ -784,7 +786,7 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
                       <button
                         className="btn btn-secondary"
                         style={{ padding: '5px 8px', fontSize: 11 }}
-                        title={designerScaleError ?? 'Edit in Designer'}
+                        title={designerScaleError ?? t('gallery.editDesigner')}
                         disabled={isLoadingEntry || Boolean(designerScaleError)}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -803,7 +805,7 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
                           }}
                           disabled={isLoadingEntry}
                         >
-                          {isLoadingEntry ? 'Loading…' : 'Load'}
+                          {isLoadingEntry ? t('gallery.loadingShort') : t('gallery.load')}
                         </button>
                       )}
                     </div>
@@ -967,6 +969,7 @@ function GalleryRdfSource({
   bindings: Parameters<typeof serializeToRDF>[1];
   isSubset: boolean;
 }) {
+  const { t } = useT('gallery');
   const darkMode = useAppStore((s) => s.darkMode);
   const hlTheme = darkMode ? RDF_HIGHLIGHT_DARK : RDF_HIGHLIGHT_LIGHT;
   const rdf = useMemo(() => serializeToRDF(ontology, bindings), [ontology, bindings]);
@@ -976,13 +979,13 @@ function GalleryRdfSource({
     <div style={{ marginTop: 12 }}>
       <strong style={{ display: 'block', fontSize: 12 }}>
         {isSubset
-          ? 'Playground-generated RDF subset'
-          : 'Playground-generated RDF'}
+          ? t('gallery.generatedSubset')
+          : t('gallery.generatedRdf')}
       </strong>
       <p style={{ margin: '4px 0 8px', fontSize: 11, color: 'var(--text-secondary)' }}>
         {isSubset
-          ? 'Generated from the visual model, not the complete upstream ontology. It includes mapped classes, object properties, subclass edges, and ontology metadata. Source-only RDF remains in the reviewed source; imports are recorded but never fetched.'
-          : 'Generated from the Playground visual model and data bindings.'}
+          ? t('gallery.subsetBody')
+          : t('gallery.generatedBody')}
       </p>
       <RdfCodeBlock>{highlighted}</RdfCodeBlock>
     </div>
@@ -998,6 +1001,7 @@ function GalleryOriginalSource({
   entry: CatalogueEntry;
   source: LoadedCatalogueSource;
 }) {
+  const { t } = useT('gallery');
   const preview = source.text.slice(0, ORIGINAL_SOURCE_PREVIEW_CHARACTERS);
   const previewIsTruncated = preview.length < source.text.length;
 
@@ -1018,7 +1022,7 @@ function GalleryOriginalSource({
   return (
     <div style={{ marginTop: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <strong style={{ fontSize: 12 }}>Original reviewed RDF source</strong>
+        <strong style={{ fontSize: 12 }}>{t('gallery.originalSource')}</strong>
         <button
           className="btn btn-secondary"
           style={{ padding: '4px 8px', fontSize: 11 }}
