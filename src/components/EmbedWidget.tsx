@@ -28,6 +28,8 @@ import type {
 } from 'cytoscape';
 import type { Ontology, EntityType, Relationship } from '../data/ontology';
 import { serializeToRDF } from '../lib/rdf/serializer';
+import { translate, type TranslateOptions } from '../i18n/core';
+import type { Language } from '../i18n/types';
 import { decodeRdfBytes } from '../lib/rdf/dataset';
 import { createImportedRdfDocument } from '../lib/rdf/document';
 import { highlightRdf, RDF_HIGHLIGHT_DARK, RDF_HIGHLIGHT_LIGHT } from '../lib/rdf/highlighter';
@@ -66,7 +68,11 @@ export interface EmbedConfig {
   theme: 'dark' | 'light';
   height: string;
   catalogueBaseUrl?: string;
+  lang?: Language;
 }
+
+type EmbedT = (key: string, options?: TranslateOptions) => string;
+const embedT = (lang: Language): EmbedT => (key, options) => translate(lang, 'embed', key, options);
 
 const MAX_EMBED_SOURCE_BYTES = 8 * 1024 * 1024;
 
@@ -138,6 +144,9 @@ interface CatalogueSourceContext {
 }
 
 export function EmbedWidget({ config }: { config: EmbedConfig }) {
+  // Stable identity: `t` is a useEffect dependency in the RDF-source loader,
+  // so recreating it each render would trigger an endless fetch loop.
+  const t = useMemo(() => embedT(config.lang ?? 'en'), [config.lang]);
   const [ontology, setOntology] = useState<Ontology | null>(null);
   const [catalogueSourceContext, setCatalogueSourceContext] =
     useState<CatalogueSourceContext | null>(null);
@@ -216,7 +225,7 @@ export function EmbedWidget({ config }: { config: EmbedConfig }) {
             if (!cancelled) setRdfSource(null);
           }
         } else {
-          throw new Error('No ontology source specified. Use data-catalogue-id, data-ontology-url, or data-ontology-inline.');
+          throw new Error(t('embed.noSource'));
         }
 
         if (!cancelled) {
@@ -240,7 +249,7 @@ export function EmbedWidget({ config }: { config: EmbedConfig }) {
       rdfSourceRequestActive.current = false;
       abortController.abort();
     };
-  }, [config.catalogueId, config.ontologyUrl, config.ontologyInline, config.catalogueBaseUrl]);
+  }, [config.catalogueId, config.ontologyUrl, config.ontologyInline, config.catalogueBaseUrl, t]);
 
   const handleTabChange = (nextTab: Tab) => {
     setTab(nextTab);
@@ -309,7 +318,7 @@ export function EmbedWidget({ config }: { config: EmbedConfig }) {
     return (
       <div style={containerStyle}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, color: '#E81123', fontSize: 13, padding: 20, textAlign: 'center' }}>
-          {error || 'Unknown error'}
+          {error || t('embed.unknownError')}
         </div>
       </div>
     );
@@ -319,6 +328,7 @@ export function EmbedWidget({ config }: { config: EmbedConfig }) {
     <div style={containerStyle}>
       {/* Header with tabs */}
       <EmbedHeader
+          t={t}
         ontology={ontology}
         tab={tab}
         setTab={handleTabChange}
@@ -339,7 +349,7 @@ export function EmbedWidget({ config }: { config: EmbedConfig }) {
       {/* Body */}
       <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
         {tab === 'graph' ? (
-          <EmbedGraph ontology={ontology} theme={theme} selected={selected} setSelected={setSelected} />
+          <EmbedGraph t={t} ontology={ontology} theme={theme} selected={selected} setSelected={setSelected} />
         ) : (
           <EmbedRdfSource
             rdf={rdfSource ?? serializeToRDF(ontology, [])}
@@ -362,6 +372,7 @@ export function EmbedWidget({ config }: { config: EmbedConfig }) {
 // ─── Header ──────────────────────────────────────────────────────────────────
 
 interface EmbedHeaderProps {
+  t: EmbedT;
   ontology: Ontology;
   tab: Tab;
   setTab: (t: Tab) => void;
@@ -373,6 +384,7 @@ interface EmbedHeaderProps {
 }
 
 function EmbedHeader({
+  t,
   ontology,
   tab,
   setTab,
@@ -406,13 +418,13 @@ function EmbedHeader({
         </span>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-        <button style={tabStyle(tab === 'graph')} onClick={() => setTab('graph')}>Graph</button>
+        <button style={tabStyle(tab === 'graph')} onClick={() => setTab('graph')}>{t('embed.tabGraph')}</button>
         <button style={tabStyle(tab === 'rdf')} onClick={() => setTab('rdf')}>
           {hasCompleteSource
-            ? 'Complete RDF source'
+            ? t('embed.completeSource')
             : sourceLoading
-              ? 'Loading complete RDF…'
-              : 'Generated RDF'}
+              ? t('embed.loadingComplete')
+              : t('embed.generatedRdf')}
         </button>
         {tab === 'rdf' && (
           <button
@@ -424,10 +436,10 @@ function EmbedHeader({
             }}
           >
             {copied
-              ? 'Copied!'
+              ? t('embed.copied')
               : hasCompleteSource
-                ? 'Copy complete RDF'
-                : 'Copy generated RDF'}
+                ? t('embed.copyComplete')
+                : t('embed.copyGenerated')}
           </button>
         )}
       </div>
@@ -438,13 +450,14 @@ function EmbedHeader({
 // ─── Graph ───────────────────────────────────────────────────────────────────
 
 interface EmbedGraphProps {
+  t: EmbedT;
   ontology: Ontology;
   theme: EmbedThemeTokens;
   selected: SelectedItem | null;
   setSelected: (s: SelectedItem | null) => void;
 }
 
-function EmbedGraph({ ontology, theme, selected, setSelected }: EmbedGraphProps) {
+function EmbedGraph({ t, ontology, theme, selected, setSelected }: EmbedGraphProps) {
   const depthSliderId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<Core | null>(null);
@@ -916,6 +929,7 @@ function EmbedGraph({ ontology, theme, selected, setSelected }: EmbedGraphProps)
       )}
       {graphView.mode === 'bounded' && (
         <EmbedLargeGraphControls
+          t={t}
           graphView={graphView}
           totalNodes={ontology.entityTypes.length}
           totalEdges={ontology.relationships.length}
@@ -945,6 +959,7 @@ function EmbedGraph({ ontology, theme, selected, setSelected }: EmbedGraphProps)
 }
 
 interface EmbedLargeGraphControlsProps {
+  t: EmbedT;
   graphView: GraphView;
   totalNodes: number;
   totalEdges: number;
@@ -970,6 +985,7 @@ interface EmbedLargeGraphControlsProps {
 }
 
 function EmbedLargeGraphControls({
+  t,
   graphView,
   totalNodes,
   totalEdges,
@@ -1017,7 +1033,7 @@ function EmbedLargeGraphControls({
 
   return (
     <section
-      aria-label="Large ontology controls"
+      aria-label={t('embed.largeControls')}
       style={{
         position: 'absolute',
         zIndex: 2,
@@ -1059,7 +1075,7 @@ function EmbedLargeGraphControls({
           aria-expanded={!collapsed}
           onClick={() => setCollapsed((value) => !value)}
         >
-          {collapsed ? 'Open' : 'Hide'}
+          {collapsed ? t('embed.open') : t('embed.hide')}
         </button>
       </div>
       {!collapsed && (
@@ -1174,8 +1190,8 @@ function EmbedLargeGraphControls({
                   }}
                 >
                   {!selectedEntity
-                    ? 'Select a +N entity to show neighbors'
-                    : 'No hidden neighbors for this entity'}
+                    ? t('embed.selectN')
+                    : t('embed.noHidden')}
                 </button>
               )}
           </div>
@@ -1207,7 +1223,7 @@ function EmbedLargeGraphControls({
               }-entity view limit is full. Hide a shown neighborhood to make room.`
               : appliedSearch
                 ? graphView.searchMatchCount === 0
-                  ? 'No match. Showing hierarchy roots.'
+                  ? t('embed.noMatch')
                   : `${graphView.searchMatchCount} matching ${
                     graphView.searchMatchCount === 1 ? 'entity' : 'entities'
                   }.`

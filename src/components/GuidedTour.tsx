@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, ChevronLeft, X } from 'lucide-react';
+import { useT, type TranslateOptions } from '../i18n';
 
 interface TourStep {
   target: string;        // CSS selector for the element to spotlight
@@ -9,38 +10,42 @@ interface TourStep {
   placement: 'bottom' | 'top' | 'left' | 'right';
 }
 
-const tourSteps: TourStep[] = [
-  {
-    target: '.header',
-    title: 'Navigation & Actions',
-    description: 'Use the toolbar to access the Catalogue, Designer, Learn articles, Import/Export, and more. Press ⌘K anytime to open the command palette.',
-    placement: 'bottom',
-  },
-  {
-    target: '.graph-container',
-    title: 'Ontology Graph',
-    description: 'This is your ontology visualized as an interactive graph. Click on entity nodes or relationship edges to inspect them.',
-    placement: 'bottom',
-  },
-  {
-    target: '.quest-panel',
-    title: 'Quests',
-    description: 'Complete guided quests to learn ontology concepts step by step. Earn badges and points along the way!',
-    placement: 'right',
-  },
-  {
-    target: '.right-sidebar',
-    title: 'Inspector & Query',
-    description: 'Select an entity to see its properties and data bindings. Use the query bar at the bottom to ask natural language questions.',
-    placement: 'left',
-  },
-  {
-    target: '.header-actions [data-tooltip="Designer"]',
-    title: 'Ontology Designer',
-    description: 'Build your own ontologies from scratch or start from a template. Export as RDF or submit to the community catalogue.',
-    placement: 'bottom',
-  },
-];
+type TourT = (key: string, options?: TranslateOptions) => string;
+
+function getTourSteps(t: TourT): TourStep[] {
+  return [
+    {
+      target: '.header',
+      title: t('tour.nav.title'),
+      description: t('tour.nav.body'),
+      placement: 'bottom',
+    },
+    {
+      target: '.graph-container',
+      title: t('tour.graph.title'),
+      description: t('tour.graph.body'),
+      placement: 'bottom',
+    },
+    {
+      target: '.quest-panel',
+      title: t('tour.quests.title'),
+      description: t('tour.quests.body'),
+      placement: 'right',
+    },
+    {
+      target: '.right-sidebar',
+      title: t('tour.inspector.title'),
+      description: t('tour.inspector.body'),
+      placement: 'left',
+    },
+    {
+      target: '.header-actions [data-tooltip="Designer"]',
+      title: t('tour.designer.title'),
+      description: t('tour.designer.body'),
+      placement: 'bottom',
+    },
+  ];
+}
 
 const STORAGE_KEY = 'ontology-quest-tour-dismissed';
 
@@ -58,7 +63,8 @@ function isElementVisible(selector: string): boolean {
 }
 
 export function GuidedTour({ onComplete }: GuidedTourProps) {
-  const [visibleSteps, setVisibleSteps] = useState<TourStep[]>([]);
+  const { t } = useT('tour');
+  const [visibleSteps, setVisibleSteps] = useState<TourStep[]>(getTourSteps(t));
   const [stepIdx, setStepIdx] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
 
@@ -72,7 +78,7 @@ export function GuidedTour({ onComplete }: GuidedTourProps) {
   // display:none, so they get filtered out. If no steps are visible
   // (e.g. very small screen), auto-dismiss the tour.
   useEffect(() => {
-    const visible = tourSteps.filter(s => isElementVisible(s.target));
+    const visible = getTourSteps(t).filter(s => isElementVisible(s.target));
     if (visible.length === 0) {
       dismiss();
       return;
@@ -175,7 +181,7 @@ export function GuidedTour({ onComplete }: GuidedTourProps) {
       >
         <div className="tour-tooltip-header">
           <span className="tour-tooltip-step">{stepIdx + 1}/{visibleSteps.length}</span>
-          <button className="tour-tooltip-close" onClick={dismiss} aria-label="Close tour">
+          <button className="tour-tooltip-close" onClick={dismiss} aria-label={t('tour.close')}>
             <X size={16} />
           </button>
         </div>
@@ -184,19 +190,19 @@ export function GuidedTour({ onComplete }: GuidedTourProps) {
         <div className="tour-tooltip-actions">
           {stepIdx > 0 && (
             <button className="tour-btn tour-btn-secondary" onClick={prev}>
-              <ChevronLeft size={14} /> Back
+              <ChevronLeft size={14} /> {t('tour.back')}
             </button>
           )}
           <button className="tour-btn tour-btn-primary" onClick={next}>
             {stepIdx < visibleSteps.length - 1 ? (
-              <>Next <ChevronRight size={14} /></>
+              <>{t('tour.next')} <ChevronRight size={14} /></>
             ) : (
-              'Get started!'
+              t('tour.start')
             )}
           </button>
         </div>
         <button className="tour-skip" onClick={dismiss}>
-          Skip tour · don't show again
+          {t('tour.skip')}
         </button>
       </motion.div>
     </AnimatePresence>

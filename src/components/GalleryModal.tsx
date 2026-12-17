@@ -30,6 +30,12 @@ import type {
 } from '../types/catalogue';
 import { CATEGORY_COLORS, CATEGORY_LABELS } from '../types/catalogue';
 
+function localizedCategory(category: string, t: (key: string) => string): string {
+  const key = `cat.${category}`;
+  const translated = t(key);
+  return translated === key ? (CATEGORY_LABELS[category] ?? category) : translated;
+}
+
 interface GalleryModalProps {
   onClose: () => void;
 }
@@ -480,7 +486,7 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
             <option value="all">{t('gallery.allCategories')}</option>
             {categories.map((cat) => (
               <option key={cat} value={cat}>
-                {CATEGORY_LABELS[cat] ?? cat}
+                {localizedCategory(cat, t)}
               </option>
             ))}
           </select>
@@ -588,7 +594,7 @@ export function GalleryModal({ onClose }: GalleryModalProps) {
                               letterSpacing: '0.5px',
                             }}
                           >
-                            {CATEGORY_LABELS[entry.category] ?? entry.category}
+                            {localizedCategory(entry.category, t)}
                           </span>
                           {entry.source === 'community' && (
                             <span

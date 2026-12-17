@@ -8,6 +8,7 @@
  *   data-ontology-inline="<base64-encoded JSON>" — inline ontology JSON
  *   data-theme="dark" | "light"                  — color theme (default: dark)
  *   data-height="500px"                          — container height
+ *   data-lang="en" | "zh-CN"                      — UI language (default: en)
  *   data-catalogue-base-url="https://…/"         — base URL for catalogue assets
  */
 import { createRoot } from 'react-dom/client';
@@ -28,6 +29,7 @@ function initEmbeds() {
       theme: (el.dataset.theme as 'dark' | 'light') || 'dark',
       height: el.dataset.height || '500px',
       catalogueBaseUrl: el.dataset.catalogueBaseUrl,
+      lang: el.dataset.lang === 'zh-CN' ? 'zh-CN' : 'en',
     };
 
     const root = createRoot(el);

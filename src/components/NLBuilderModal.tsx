@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useT } from '../i18n';
 import { X, Sparkles, Send, Loader2, Check, AlertCircle, Edit3, Mic, MicOff } from 'lucide-react';
 import { useAppStore } from '../store/appStore';
 import { validateGeneratedOntology } from '../lib/ontologyValidation';
@@ -112,6 +113,7 @@ function formatValidationErrors(errors: ValidationError[]): string {
 }
 
 export function NLBuilderModal({ onClose }: NLBuilderModalProps) {
+  const { t } = useT('nl');
   const [description, setDescription] = useState('');
   const [step, setStep] = useState<Step>('input');
   const [generatedOntology, setGeneratedOntology] = useState<Ontology | null>(null);
@@ -160,10 +162,10 @@ export function NLBuilderModal({ onClose }: NLBuilderModalProps) {
       } catch (err) {
         if (requestVersion.current !== version || (controller.signal.aborted && !timedOut)) return;
         setConnectorError(timedOut
-          ? 'Loading the generation connector timed out. Reload the connector to try again.'
+          ? t('nl.connectorTimeout')
           : err instanceof Error && err.message.startsWith('Generation')
             ? err.message
-            : 'Generation connector could not be loaded. Check your connection or contact your administrator.');
+            : t('nl.connectorLoadFailed'));
       } finally {
         clearTimeout(timeout);
       }
@@ -181,7 +183,7 @@ export function NLBuilderModal({ onClose }: NLBuilderModalProps) {
       }
       recognitionRef.current = null;
     };
-  }, [connectorReload]);
+  }, [connectorReload, t]);
 
   const reloadConnector = () => {
     cancelRequest();
@@ -204,7 +206,7 @@ export function NLBuilderModal({ onClose }: NLBuilderModalProps) {
   const startRecording = () => {
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognitionAPI) {
-      setVoiceError('Speech recognition not supported');
+      setVoiceError(t('nl.speechUnsupported'));
       return;
     }
 
@@ -232,14 +234,14 @@ export function NLBuilderModal({ onClose }: NLBuilderModalProps) {
         
         // Handle specific errors
         if (errorEvent.error === 'network') {
-          setVoiceError('Network error - try Chrome or Safari');
+          setVoiceError(t('nl.networkError'));
           shouldKeepListeningRef.current = false;
           setIsRecording(false);
           return;
         }
         
         if (errorEvent.error === 'service-not-allowed' || errorEvent.error === 'not-allowed') {
-          setVoiceError('Microphone access denied');
+          setVoiceError(t('nl.speechNotAllowed'));
           shouldKeepListeningRef.current = false;
           setIsRecording(false);
           return;
@@ -256,7 +258,7 @@ export function NLBuilderModal({ onClose }: NLBuilderModalProps) {
         }
         
         if (errorEvent.error !== 'aborted') {
-          setVoiceError('Voice input failed. Please type your description or try again.');
+          setVoiceError(t('nl.speechFailed'));
           shouldKeepListeningRef.current = false;
           setIsRecording(false);
         }
@@ -376,13 +378,13 @@ export function NLBuilderModal({ onClose }: NLBuilderModalProps) {
     } catch (err) {
       if (requestVersion.current !== version || (controller.signal.aborted && !timedOut)) return;
       setError(timedOut
-        ? 'Generation timed out. No automatic retry was made.'
+        ? t('nl.genTimeout')
         : err instanceof Error && (err.message.startsWith('Generation')
           || err.message.startsWith('The generation')
           || err.message.startsWith('Ontology')
           || err.message.startsWith('Generated ontology'))
           ? err.message
-          : 'Failed to generate ontology. Check your connection and try again.');
+          : t('nl.genFailed'));
       setStep('error');
     } finally {
       clearTimeout(timeout);
@@ -407,10 +409,10 @@ export function NLBuilderModal({ onClose }: NLBuilderModalProps) {
     } catch (err) {
       setError(
         err instanceof SyntaxError
-          ? 'Invalid JSON in editor'
+          ? t('nl.invalidJson')
           : err instanceof Error
             ? err.message
-            : 'Invalid ontology in editor',
+            : t('nl.invalidOntology'),
       );
     }
   };
@@ -429,9 +431,9 @@ export function NLBuilderModal({ onClose }: NLBuilderModalProps) {
   };
 
   const examplePrompts = [
-    "I run a hospital with doctors, patients, and departments. Patients visit doctors for appointments.",
-    "An e-commerce platform with products, customers, orders, and reviews. Customers can return items.",
-    "A university with students, professors, courses, and departments. Students enroll in courses.",
+    t('nl.example1'),
+    t('nl.example2'),
+    t('nl.example3'),
     "A restaurant chain with locations, employees, menu items, and customer orders with reservations.",
   ];
 
@@ -455,7 +457,7 @@ export function NLBuilderModal({ onClose }: NLBuilderModalProps) {
             <Sparkles size={20} style={{ color: 'var(--accent)' }} />
             <h2>Describe Your Ontology</h2>
           </div>
-          <button className="modal-close" onClick={handleClose} aria-label="Close ontology builder">
+          <button className="modal-close" onClick={handleClose} aria-label={t('nl.close')}>
             <X size={20} />
           </button>
         </div>
@@ -498,7 +500,7 @@ export function NLBuilderModal({ onClose }: NLBuilderModalProps) {
                   <textarea
                     className="nl-input-textarea"
                     aria-describedby="generation-description-warning"
-                    placeholder="Describe your business scenario..."
+                    placeholder={t('nl.placeholder')}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     rows={5}
@@ -507,7 +509,7 @@ export function NLBuilderModal({ onClose }: NLBuilderModalProps) {
                     <button
                       className={`voice-btn ${isRecording ? 'recording' : ''}`}
                       onClick={toggleRecording}
-                      title={isRecording ? 'Stop recording' : 'Start voice input'}
+                      title={isRecording ? t('nl.stopRecording') : t('nl.startVoice')}
                       type="button"
                     >
                       {isRecording ? <MicOff size={20} /> : <Mic size={20} />}
@@ -585,7 +587,7 @@ export function NLBuilderModal({ onClose }: NLBuilderModalProps) {
                     onClick={() => setEditMode(!editMode)}
                   >
                     <Edit3 size={14} />
-                    {editMode ? 'Preview' : 'Edit JSON'}
+                    {editMode ? t('nl.preview') : t('nl.editJson')}
                   </button>
                 </div>
 
@@ -650,10 +652,10 @@ export function NLBuilderModal({ onClose }: NLBuilderModalProps) {
             <AlertCircle size={48} style={{ color: '#FF6B6B' }} />
             <p style={{ color: '#FF6B6B' }}>Generation Failed</p>
             <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
-              {error || 'An unknown error occurred'}
+              {error || t('nl.unknownError')}
             </p>
             <button className="btn-secondary" onClick={connector ? () => setStep('input') : reloadConnector}>
-              {connector ? 'Try Again' : 'Reload connector'}
+              {connector ? t('nl.tryAgain') : t('nl.reload')}
             </button>
           </div>
         )}

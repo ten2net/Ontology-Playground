@@ -1,0 +1,20 @@
+/** embed strings (zh-CN). */
+export const embed = {
+  "embed.noSource": "未指定本体源。请使用 data-catalogue-id、data-ontology-url 或 data-ontology-inline。",
+  "embed.tabGraph": "图谱",
+  "embed.tabRdf": "RDF 源",
+  "embed.unknownError": "未知错误",
+  "embed.completeSource": "完整 RDF 源",
+  "embed.loadingComplete": "加载完整 RDF…",
+  "embed.generatedRdf": "生成的 RDF",
+  "embed.copied": "已复制！",
+  "embed.copyComplete": "复制完整 RDF",
+  "embed.copyGenerated": "复制生成的 RDF",
+  "embed.largeControls": "大本体控件",
+  "embed.open": "展开",
+  "embed.hide": "隐藏",
+  "embed.jump": "跳转到实体",
+  "embed.selectN": "选择一个 +N 实体以显示邻居",
+  "embed.noHidden": "此实体没有隐藏的邻居",
+  "embed.noMatch": "无匹配。改为显示层级根节点。",
+} as const;

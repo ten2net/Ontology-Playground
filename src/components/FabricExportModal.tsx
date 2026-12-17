@@ -212,7 +212,7 @@ export function FabricExportModal({ onClose }: FabricExportModalProps) {
 
             <div style={{ marginBottom: 20 }}>
               <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
-                t('fabric.accessToken')
+                {t('fabric.accessToken')}
               </label>
               <input
                 type="password"
@@ -319,7 +319,7 @@ export function FabricExportModal({ onClose }: FabricExportModalProps) {
                 onClick={() => { setStep('credentials'); setError(''); }}
                 style={{ flex: 1 }}
               >
-                t('fabric.back')
+                {t('fabric.back')}
               </button>
               <button
                 className="btn btn-primary"
@@ -344,7 +344,7 @@ export function FabricExportModal({ onClose }: FabricExportModalProps) {
               {mode === 'create' ? t('fabric.creating') : t('fabric.updating')}
             </p>
             <p style={{ fontSize: 12, color: 'var(--text-tertiary)', marginTop: 4 }}>
-              t('fabric.provisioning')
+              {t('fabric.provisioning')}
             </p>
 
             <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>

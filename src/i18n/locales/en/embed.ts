@@ -1,0 +1,20 @@
+/** embed strings (en). */
+export const embed = {
+  "embed.noSource": "No ontology source specified. Use data-catalogue-id, data-ontology-url, or data-ontology-inline.",
+  "embed.tabGraph": "Graph",
+  "embed.tabRdf": "RDF Source",
+  "embed.unknownError": "Unknown error",
+  "embed.completeSource": "Complete RDF source",
+  "embed.loadingComplete": "Loading complete RDF…",
+  "embed.generatedRdf": "Generated RDF",
+  "embed.copied": "Copied!",
+  "embed.copyComplete": "Copy complete RDF",
+  "embed.copyGenerated": "Copy generated RDF",
+  "embed.largeControls": "Large ontology controls",
+  "embed.open": "Open",
+  "embed.hide": "Hide",
+  "embed.jump": "Jump to an entity",
+  "embed.selectN": "Select a +N entity to show neighbors",
+  "embed.noHidden": "No hidden neighbors for this entity",
+  "embed.noMatch": "No match. Showing hierarchy roots.",
+} as const;

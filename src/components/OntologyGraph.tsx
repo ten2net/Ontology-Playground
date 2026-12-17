@@ -164,7 +164,7 @@ function readGraphColors(darkMode: boolean, el?: HTMLElement | null): GraphColor
 }
 
 export function OntologyGraph() {
-  const { t } = useT('graph');
+  const { t, language } = useT('graph');
   const cyRef = useRef<Core | null>(null);
   const [graphInstance, setGraphInstance] = useState<Core | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1397,7 +1397,7 @@ export function OntologyGraph() {
         data-catalogue-id={currentCatalogueEntry?.id}
         data-layout-status={layoutStatus}
         role="img"
-        aria-label={describeOntologyGraph(currentOntology, graphView)}
+        aria-label={describeOntologyGraph(currentOntology, graphView, language)}
       />
 
       {isBoundedView && (

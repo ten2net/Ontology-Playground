@@ -20,8 +20,19 @@ import { learn as zhLearn } from './locales/zh-CN/learn';
 import { command as enCommand } from './locales/en/command';
 import { command as zhCommand } from './locales/zh-CN/command';
 
+import { tour as enTour } from './locales/en/tour';
+import { tour as zhTour } from './locales/zh-CN/tour';
+import { nl as enNl } from './locales/en/nl';
+import { nl as zhNl } from './locales/zh-CN/nl';
+import { embed as enEmbed } from './locales/en/embed';
+import { embed as zhEmbed } from './locales/zh-CN/embed';
+import { a11y as enA11y } from './locales/en/a11y';
+import { a11y as zhA11y } from './locales/zh-CN/a11y';
+import { catalogue as enCatalogue } from './locales/en/catalogue';
+import { catalogue as zhCatalogue } from './locales/zh-CN/catalogue';
+
 /** All registered locale bundles, keyed by language. */
 export const bundles: Record<Language, LocaleBundle> = {
-  en: { common: enCommon, help: enHelp, panels: enPanels, graph: enGraph, designer: enDesigner, io: enIo, header: enHeader, gallery: enGallery, learn: enLearn, command: enCommand },
-  'zh-CN': { common: zhCommon, help: zhHelp, panels: zhPanels, graph: zhGraph, designer: zhDesigner, io: zhIo, header: zhHeader, gallery: zhGallery, learn: zhLearn, command: zhCommand },
+  en: { common: enCommon, help: enHelp, panels: enPanels, graph: enGraph, designer: enDesigner, io: enIo, header: enHeader, gallery: enGallery, learn: enLearn, command: enCommand, tour: enTour, nl: enNl, embed: enEmbed, a11y: enA11y, catalogue: enCatalogue },
+  'zh-CN': { common: zhCommon, help: zhHelp, panels: zhPanels, graph: zhGraph, designer: zhDesigner, io: zhIo, header: zhHeader, gallery: zhGallery, learn: zhLearn, command: zhCommand, tour: zhTour, nl: zhNl, embed: zhEmbed, a11y: zhA11y, catalogue: zhCatalogue },
 };
