@@ -30,9 +30,11 @@ import { a11y as enA11y } from './locales/en/a11y';
 import { a11y as zhA11y } from './locales/zh-CN/a11y';
 import { catalogue as enCatalogue } from './locales/en/catalogue';
 import { catalogue as zhCatalogue } from './locales/zh-CN/catalogue';
+import { quest as enQuest } from './locales/en/quest';
+import { quest as zhQuest } from './locales/zh-CN/quest';
 
 /** All registered locale bundles, keyed by language. */
 export const bundles: Record<Language, LocaleBundle> = {
-  en: { common: enCommon, help: enHelp, panels: enPanels, graph: enGraph, designer: enDesigner, io: enIo, header: enHeader, gallery: enGallery, learn: enLearn, command: enCommand, tour: enTour, nl: enNl, embed: enEmbed, a11y: enA11y, catalogue: enCatalogue },
-  'zh-CN': { common: zhCommon, help: zhHelp, panels: zhPanels, graph: zhGraph, designer: zhDesigner, io: zhIo, header: zhHeader, gallery: zhGallery, learn: zhLearn, command: zhCommand, tour: zhTour, nl: zhNl, embed: zhEmbed, a11y: zhA11y, catalogue: zhCatalogue },
+  en: { common: enCommon, help: enHelp, panels: enPanels, graph: enGraph, designer: enDesigner, io: enIo, header: enHeader, gallery: enGallery, learn: enLearn, command: enCommand, tour: enTour, nl: enNl, embed: enEmbed, a11y: enA11y, catalogue: enCatalogue, quest: enQuest },
+  'zh-CN': { common: zhCommon, help: zhHelp, panels: zhPanels, graph: zhGraph, designer: zhDesigner, io: zhIo, header: zhHeader, gallery: zhGallery, learn: zhLearn, command: zhCommand, tour: zhTour, nl: zhNl, embed: zhEmbed, a11y: zhA11y, catalogue: zhCatalogue, quest: zhQuest },
 };

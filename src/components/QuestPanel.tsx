@@ -1,8 +1,13 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAppStore } from '../store/appStore';
 import { Trophy, Star, X, CheckCircle, Lightbulb, Target } from 'lucide-react';
+import { useT, useI18n } from '../i18n';
+import { localizeQuestText } from '../data/questI18n';
 
 export function QuestPanel() {
+  const { t } = useT('quest');
+  const { language } = useI18n();
+  const lt = (text: string) => localizeQuestText(text, language);
   const {
     availableQuests,
     activeQuest,
@@ -19,7 +24,7 @@ export function QuestPanel() {
       <div className="panel-header">
         <h3 className="panel-title">
           <Target size={16} style={{ marginRight: 8 }} />
-          Quests
+          {t('quest.title')}
         </h3>
       </div>
 
@@ -34,7 +39,7 @@ export function QuestPanel() {
           >
             <div className="active-quest-title">
               <Target size={18} />
-              {activeQuest.title}
+              {lt(activeQuest.title)}
             </div>
             
             <div className="quest-progress">
@@ -58,12 +63,12 @@ export function QuestPanel() {
               className="current-step"
             >
               <div className="step-instruction">
-                {activeQuest.steps[currentStepIndex].instruction}
+                {lt(activeQuest.steps[currentStepIndex].instruction)}
               </div>
               {activeQuest.steps[currentStepIndex].hint && (
                 <div className="step-hint">
                   <Lightbulb size={12} style={{ marginRight: 4 }} />
-                  {activeQuest.steps[currentStepIndex].hint}
+                  {lt(activeQuest.steps[currentStepIndex].hint ?? '')}
                 </div>
               )}
             </motion.div>
@@ -71,7 +76,7 @@ export function QuestPanel() {
             <div className="quest-actions">
               <button className="btn btn-secondary" onClick={abandonQuest}>
                 <X size={16} />
-                Abandon
+                {t('quest.abandon')}
               </button>
             </div>
           </motion.div>
@@ -95,16 +100,16 @@ export function QuestPanel() {
               <div className="quest-header">
                 <span className="quest-title">
                   {isCompleted && <CheckCircle size={16} style={{ marginRight: 6, color: 'var(--ms-green)' }} />}
-                  {quest.title}
+                  {lt(quest.title)}
                 </span>
-                <span className={`quest-badge ${quest.difficulty}`}>
-                  {quest.difficulty}
+                <span className={`quest-badge ${t(`quest.difficulty.${quest.difficulty}`)}`}>
+                  {t(`quest.difficulty.${quest.difficulty}`)}
                 </span>
               </div>
-              <p className="quest-description">{quest.description}</p>
+              <p className="quest-description">{lt(quest.description)}</p>
               <div className="quest-reward">
                 <Trophy size={14} />
-                <span>{quest.reward.badgeIcon} {quest.reward.badge}</span>
+                <span>{quest.reward.badgeIcon} {lt(quest.reward.badge)}</span>
                 <span className="quest-points">+{quest.reward.points} pts</span>
               </div>
             </motion.div>
@@ -117,7 +122,7 @@ export function QuestPanel() {
         <div className="badges-panel">
           <div className="section-title">
             <Star size={14} />
-            Earned Badges ({earnedBadges.length})
+            {t('quest.badges', { count: earnedBadges.length })}
           </div>
           <div className="badges-grid">
             {earnedBadges.map((badge, index) => (
@@ -129,12 +134,12 @@ export function QuestPanel() {
                 transition={{ delay: index * 0.1 }}
               >
                 <span>{badge.icon}</span>
-                <span>{badge.badge}</span>
+                <span>{lt(badge.badge)}</span>
               </motion.div>
             ))}
           </div>
           <div style={{ marginTop: 8, fontSize: 12, color: 'var(--ms-yellow-fg)', fontWeight: 600 }}>
-            Total: {totalPoints} points
+            {t('quest.total', { points: totalPoints })}
           </div>
         </div>
       )}

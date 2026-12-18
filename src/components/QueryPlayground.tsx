@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useT } from '../i18n';
+import { useT, useI18n } from '../i18n';
+import { localizeQuestText } from '../data/questI18n';
 import { useAppStore } from '../store/appStore';
 import { processQuery, generateQuerySuggestions } from '../data/queryEngine';
 import { parseInlineEmphasis } from '../lib/contentSafety';
@@ -8,6 +9,7 @@ import { Search, Sparkles, X, Lightbulb } from 'lucide-react';
 
 export function QueryPlayground() {
   const { t } = useT('graph');
+  const { language } = useI18n();
   const [input, setInput] = useState('');
   const [result, setResult] = useState<string | null>(null);
   const [interpretation, setInterpretation] = useState<string | null>(null);
@@ -39,8 +41,8 @@ export function QueryPlayground() {
     setTimeout(() => {
       const response = processQuery(input, currentOntology);
       
-      setResult(response.result);
-      setInterpretation(response.interpretation || null);
+      setResult(localizeQuestText(response.result, language));
+      setInterpretation(response.interpretation ? localizeQuestText(response.interpretation, language) : null);
       setHighlightedEntities(response.highlightEntities);
       setHighlightedRelationships(response.highlightRelationships);
       
@@ -54,7 +56,7 @@ export function QueryPlayground() {
       
       setIsProcessing(false);
     }, 600);
-  }, [input, currentOntology, setHighlightedEntities, setHighlightedRelationships, activeQuest, currentStepIndex, advanceQuestStep]);
+  }, [input, currentOntology, setHighlightedEntities, setHighlightedRelationships, activeQuest, currentStepIndex, advanceQuestStep, language]);
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
