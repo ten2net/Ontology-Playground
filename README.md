@@ -20,6 +20,16 @@ fully static site with zero backend dependencies.
 
 ## Features
 
+### Bilingual Interface (English / 简体中文)
+
+The UI supports English and Simplified Chinese. The language is detected from
+the browser, can be overridden with `?lang=en` or `?lang=zh-CN` in the URL, and
+is remembered in `localStorage`. Use the language button in the header to
+switch at any time. The embeddable widget accepts `data-lang="zh-CN"`.
+All UI strings live in `src/i18n/locales/{en,zh-CN}/`; quest and query content
+is localized in `src/data/questI18n.ts`. Validate translations with
+`npm run i18n:validate`.
+
 Text and icons use theme-aware foreground colors, including yellow accents in
 the welcome, help, data-source, and quest panels. Automated contrast checks
 cover the supported theme palettes.

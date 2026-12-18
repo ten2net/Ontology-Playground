@@ -560,6 +560,25 @@ social media) often land on mobile — if users can't interact, adoption stalls.
 
 ---
 
+## 11. Bilingual UI (English / 简体中文)
+
+- [x] Lightweight i18n skeleton (`src/i18n/`) with language detection, URL
+  override, persistence, fallback and `useT` hook
+- [x] Migrate all component UI strings to locale namespaces (en/zh-CN)
+- [x] Localize Ontology School content UI, command palette, Designer, graph,
+  gallery, import/export, help, embed widget and guided tour
+- [x] Localize quest and preset query content (`src/data/questI18n.ts`)
+- [x] `data-lang` support for the embeddable widget
+- [ ] Translate the 74 Markdown learning articles into Chinese
+      (`content/learn/<lang>/` + `compile-learn.ts` dual manifests) — stage 2
+      of `docs/plans/bilingual-zh-en/plan.md`
+- [ ] Optional projection-layer Chinese entity labels for sample ontologies
+      (decision D5) — stage 2.5
+
+See `docs/plans/bilingual-zh-en/plan.md` for the full plan and decisions.
+
+---
+
 ## Low-priority / deferred
 
 - [ ] **"Use in Fabric IQ" export wizard** — A guided flow (validate →

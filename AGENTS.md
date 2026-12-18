@@ -99,9 +99,25 @@ npm run dev
 # Production build
 npm run build
 
-# Type checking
-npx tsc --noEmit
+# Type checking (solution-style root config — must use build mode)
+npx tsc -b --force
+
+# Validate i18n locale parity (key sets + placeholders)
+npm run i18n:validate
 ```
+
+### Internationalization (i18n)
+- User-visible strings live in `src/i18n/locales/{en,zh-CN}/<namespace>.ts` and
+  are registered in `src/i18n/bundles.ts`; never hardcode UI text in components.
+- Translate with `useT(namespace)` / `useI18n()` from `src/i18n`; use `TRich` for
+  translator-authored inline markup. Named placeholders may be passed directly
+  as options keys; `count` drives plural selection and `vars.count` overrides its
+  display value.
+- Quest and preset query content is localized via `src/data/questI18n.ts`
+  (`localizeQuestText`), keeping English data intact for tests.
+- Keep en/zh-CN key sets and placeholders identical; `npm run i18n:validate`
+  must pass before merging. `npx tsc --noEmit` is a no-op with the solution-style
+  root `tsconfig.json`; use `npx tsc -b --force` for real type checking.
 
 ## Common Tasks
 
