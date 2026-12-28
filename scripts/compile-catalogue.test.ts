@@ -702,7 +702,7 @@ describe('catalogue discovery failures', () => {
         writeFileSync(metadataPath, '{"replacement":true}');
       },
     })).toThrow(
-      `${entry}: filesystem entry changed during catalogue compilation`,
+      `${metadataPath}: filesystem entry changed during catalogue compilation`,
     );
     expect(readFileSync(outputPath, 'utf-8')).toBe('previous valid catalogue\n');
   });
